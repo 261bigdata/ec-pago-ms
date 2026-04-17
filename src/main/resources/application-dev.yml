@@ -1,0 +1,28 @@
+server:
+    port: 19031
+
+spring:
+    application:
+        name: ec-pago-ms
+    devtools:
+        restart:
+            enabled: true
+        livereload:
+            enabled: true
+    kafka:
+        bootstrap-servers: localhost:19092
+    datasource:
+        url: jdbc:mysql://localhost:19030/db_ec_pago_ms
+        username: root
+        password: root
+        driver-class-name: com.mysql.cj.jdbc.Driver
+    flyway:
+        enabled: false
+
+    jpa:
+        hibernate:
+            ddl-auto: update
+        show-sql: true
+        properties:
+            hibernate:
+                format_sql: true

@@ -1,0 +1,51 @@
+name: ec-pago-ms-prod
+
+services:
+  mysql-ec-pago-ms:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${EC_PAGO_MS_MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${EC_PAGO_MS_MYSQL_DATABASE}
+    ports:
+      - "29030:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p${EC_PAGO_MS_MYSQL_ROOT_PASSWORD} || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    volumes:
+      - mysql_ec_pago_ms_data:/var/lib/mysql
+    networks:
+      - ec-pago-ms-net
+
+  ec-pago-ms:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mysql-ec-pago-ms:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE}
+      EC_KAFKA_BOOTSTRAP_SERVERS: ${EC_KAFKA_BOOTSTRAP_SERVERS}
+      EC_PAGO_MS_DB_HOST: ${EC_PAGO_MS_DB_HOST}
+      EC_PAGO_MS_DB_PORT: ${EC_PAGO_MS_DB_PORT}
+      EC_PAGO_MS_DB_NAME: ${EC_PAGO_MS_DB_NAME}
+      EC_PAGO_MS_DB_USERNAME: ${EC_PAGO_MS_DB_USERNAME}
+      EC_PAGO_MS_DB_PASSWORD: ${EC_PAGO_MS_DB_PASSWORD}
+    ports:
+      - "29031:9031"
+    networks:
+      - ec-pago-ms-net
+      - ec-kafka-prod-net
+
+volumes:
+  mysql_ec_pago_ms_data:
+
+networks:
+  ec-pago-ms-net:
+    name: ec-pago-ms-net
+  ec-kafka-prod-net:
+    external: true
+    name: ec-kafka-prod-net

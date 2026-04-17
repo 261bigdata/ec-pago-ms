@@ -1,0 +1,16 @@
+name: ec-pago-ms-dev
+
+services:
+  mysql-ec-pago-ms-dev:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_ec_pago_ms
+    ports:
+      - "19030:3306"
+    volumes:
+      - mysql_ec_pago_ms_dev_data:/var/lib/mysql
+
+volumes:
+  mysql_ec_pago_ms_dev_data:
