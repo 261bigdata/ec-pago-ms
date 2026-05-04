@@ -1,4 +1,4 @@
-# ec-pago-ms
+﻿# ec-pago-ms
 
 Microservicio de pagos hecho con Spring Boot, Java 17, MySQL y Kafka.
 
@@ -85,7 +85,7 @@ Para levantar el proyecto en desarrollo necesitas:
 
 - JDK 17 instalado
 - Docker Desktop o Docker Engine
-- Kafka corriendo en `localhost:19092`
+- Kafka corriendo en `localhost:49092`
 - MySQL corriendo en `localhost:19030`
 
 No necesitas instalar Maven manualmente porque el proyecto ya incluye `mvnw` y `mvnw.cmd`.
@@ -97,7 +97,7 @@ El perfil `dev` usa esta configuracion en [`application-dev.yml`](/c:/261bigdata
 - app: `19031`
 - mysql: `localhost:19030`
 - base de datos: `db_ec_pago_ms`
-- kafka: `localhost:19092`
+- kafka: `localhost:49092`
 
 ## Configuracion prod
 
@@ -132,7 +132,7 @@ Si todo va bien, MySQL quedara disponible en:
 `ec-pago-ms` no levanta Kafka por si solo. Debes tener un broker escuchando en:
 
 ```text
-localhost:19092
+localhost:49092
 ```
 
 Si en tu entorno Kafka vive en otro proyecto, como `ec-kafka`, primero levanta ese proyecto.
@@ -175,7 +175,7 @@ http://localhost:19031
 
 ### 1. Verificar prerequisitos de prod
 
-Antes de levantar `prod`, asegúrate de que:
+Antes de levantar `prod`, asegÃºrate de que:
 
 - la red Docker `ec-kafka-prod-net` exista
 - las variables de entorno requeridas esten definidas
@@ -320,7 +320,7 @@ Y confirma que el puerto `19030` este libre y expuesto.
 Revisa que Kafka realmente este escuchando en:
 
 ```text
-localhost:19092
+localhost:49092
 ```
 
 Si Kafka no esta levantado, la app arrancara pero fallara al momento de conectarse al broker.
@@ -347,7 +347,9 @@ Eso suele pasar cuando:
 Si quieres la version corta para arrancar:
 
 1. levanta MySQL con `docker compose -f docker-compose-dev.yml up -d`
-2. asegurate de tener Kafka en `localhost:19092`
+2. asegurate de tener Kafka en `localhost:49092`
 3. ejecuta `./mvnw spring-boot:run` en Linux/macOS o `.\mvnw.cmd spring-boot:run` en Windows
 4. prueba `http://localhost:19031/pagos/saludo`
 5. publica una orden desde `ec-orden-ms`
+
+

@@ -10,7 +10,7 @@ spring:
         livereload:
             enabled: true
     kafka:
-        bootstrap-servers: localhost:19092
+        bootstrap-servers: localhost:49092
     datasource:
         url: jdbc:mysql://localhost:19030/db_ec_pago_ms
         username: root

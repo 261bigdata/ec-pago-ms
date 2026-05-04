@@ -4,7 +4,7 @@ server:
   
 spring:
   kafka:
-    bootstrap-servers: ${EC_KAFKA_BOOTSTRAP_SERVERS:localhost:19092}
+    bootstrap-servers: ${EC_KAFKA_BOOTSTRAP_SERVERS:localhost:59092}
   datasource:
     url: jdbc:mysql://${EC_PAGO_MS_DB_HOST}:${EC_PAGO_MS_DB_PORT}/${EC_PAGO_MS_DB_NAME}?useSSL=false&serverTimezone=America/Lima&allowPublicKeyRetrieval=true
     username: ${EC_PAGO_MS_DB_USERNAME}

@@ -6,10 +6,12 @@ import com.upeu.ec.pagoms.evento.EventoPago;
 import com.upeu.ec.pagoms.repositorio.PagoRepositorio;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class ConsumidorPago {
@@ -24,6 +26,10 @@ public class ConsumidorPago {
     private final ProductorPago productorPago;
     @Value("${spring.application.name}")
     private String applicationName;
+    @Value("${app.kafka.topic.ordenes}")
+    private String topicOrdenes;
+    @Value("${app.kafka.group-id.pagos}")
+    private String groupIdPagos;
 
     @KafkaListener(
             topics = "${app.kafka.topic.ordenes}",
@@ -32,8 +38,23 @@ public class ConsumidorPago {
     )
     public void consumirEventoOrden(EventoOrden eventoOrden) {
         if (eventoOrden == null || !TIPO_EVENTO_ORDEN_CREADA.equals(eventoOrden.getTipoEvento())) {
+            log.warn("service=ec-pago-ms component=consumer eventType={} status=ignored", eventoOrden != null ? eventoOrden.getTipoEvento() : null);
             return;
         }
+
+        long processedAt = Instant.now().toEpochMilli();
+        Long latencyMs = eventoOrden.getTimestamp() != null ? processedAt - eventoOrden.getTimestamp() : null;
+
+        log.info(
+                "service=ec-pago-ms component=consumer topic={} groupId={} eventType={} ordenId={} timestamp={} processedAt={} latencyMs={} status=consumed",
+                topicOrdenes,
+                groupIdPagos,
+                eventoOrden.getTipoEvento(),
+                eventoOrden.getOrdenId(),
+                eventoOrden.getTimestamp(),
+                processedAt,
+                latencyMs
+        );
 
         boolean pagoAprobado = Math.random() > 0.3;
         String estadoPago = pagoAprobado ? ESTADO_APROBADO : ESTADO_RECHAZADO;
@@ -53,11 +74,15 @@ public class ConsumidorPago {
                 .monto(eventoOrden.getTotal())
                 .estado(estadoPago)
                 .origen(applicationName)
-                .timestamp(Instant.now().getEpochSecond())
+                .timestamp(Instant.now().toEpochMilli())
                 .build();
 
         productorPago.enviarEventoPago(eventoPago);
 
-        System.out.println("Pago procesado para orden " + eventoOrden.getOrdenId() + ": " + estadoPago);
+        log.info(
+                "service=ec-pago-ms component=processor ordenId={} estadoPago={} status=processed",
+                eventoOrden.getOrdenId(),
+                estadoPago
+        );
     }
 }
